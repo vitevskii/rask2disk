@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rask2Disk — Bulk Export your Rask.ai Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --surface: #f8f9fa;
+            --border: #e9ecef;
+            --text: #212529;
+            --text-muted: #6c757d;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --code-bg: #f1f3f5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; padding-top: 60px; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Header */
+        header { position: fixed; top: 0; left: 0; right: 0; background: rgba(255,255,255,0.8); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); z-index: 100; height: 60px; display: flex; align-items: center; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .logo { font-weight: 700; font-size: 1.2rem; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .logo span { background: var(--accent); color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
+
+        /* Hero */
+        .hero { padding: 80px 0 60px; text-align: center; }
+        .tagline { background: #eff6ff; color: var(--accent); font-size: 0.85rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 16px; }
+        h1 { font-size: 2.8rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 20px; }
+        .subtitle { font-size: 1.25rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 32px; }
+        .cta-group { display: flex; justify-content: center; align-items: center; gap: 16px; }
+        .btn { display: inline-block; padding: 12px 24px; border-radius: 6px; font-weight: 500; text-decoration: none; transition: all 0.2s; font-size: 1rem; }
+        .btn-primary { background: var(--accent); color: white; border: 1px solid var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--surface); color: var(--text); }
+
+        /* Use Cases & Terminal */
+        .section-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 32px; text-align: center; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 80px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px; }
+        
+        .terminal { background: #212529; color: #f8f9fa; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 16px; border-radius: 6px; overflow-x: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .terminal .comment { color: #6c757d; }
+        .terminal .cmd { color: #4dabf7; }
+        .terminal .success { color: #40c057; }
+
+        /* Features Box */
+        .features { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 60px 0; margin-bottom: 80px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+        .f-item h4 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+        .f-item p { font-size: 0.9rem; color: var(--text-muted); }
+
+        /* Commands Table */
+        .commands-box { margin-bottom: 80px; }
+        .table-wrapper { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: white; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+        th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        th { background: var(--surface); font-weight: 600; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        tr:last-child td { border-bottom: none; }
+        code { font-family: 'JetBrains Mono', monospace; background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; color: #d63384; }
+
+        /* Pricing */
+        .pricing { margin-bottom: 80px; }
+        .price-grid { display: flex; justify-content: center; gap: 32px; max-width: 800px; margin: 0 auto; }
+        @media (max-width: 640px) { .price-grid { flex-direction: column; } }
+        .price-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 32px; flex: 1; display: flex; flex-direction: column; position: relative; }
+        .price-card.popular { border-color: var(--accent); box-shadow: 0 8px 24px rgba(59,130,246,0.08); }
+        .badge { position: absolute; top: 16px; right: 16px; background: #eff6ff; color: var(--accent); font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 12px; }
+        .price-card h4 { font-size: 1.25rem; margin-bottom: 4px; }
+        .price-card .desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+        .price-card .amt { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 24px; }
+        .price-card .amt span { font-size: 1rem; font-weight: 400; color: var(--text-muted); }
+        .price-card ul { list-style: none; margin-bottom: 32px; flex-grow: 1; }
+        .price-card li { font-size: 0.9rem; margin-bottom: 12px; color: #495057; display: flex; align-items: center; gap: 8px; }
+        .price-card li::before { content: "✓"; color: var(--accent); font-weight: bold; }
+        .price-card .btn { text-align: center; width: 100%; }
+
+        /* Footer */
+        footer { border-top: 1px solid var(--border); padding: 40px 0; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <a href="#" class="logo">Rask2Disk <span>CLI</span></a>
+            <a href="#pricing" class="btn btn-secondary" style="padding: 6px 16px; font-size: 0.9rem;">View Pricing</a>
+        </div>
+    </header>
+
+<section class="hero">
+        <div class="container">
+            <div class="tagline">Rask.ai Automation Tool</div>
+            <h1>Download your entire Rask.ai library in one go.</h1>
+            <p class="subtitle">Stop clicking "Download" on dozens of browser tabs. Save your translated videos, audio tracks, and subtitles directly to your computer or Google Drive using a single command.</p>
+            
+            <div class="cta-group" style="flex-direction: column; gap: 12px;">
+                <a href="#pricing" class="btn btn-primary" style="padding: 14px 32px; font-size: 1.1rem; font-weight: 600;">Get Lifetime Access ($9.99)</a>
+                
+                <div style="margin-top: 8px; font-size: 0.9rem; color: var(--text-muted);">
+                    <span style="margin-right: 6px;">or download free tier (10 files/run):</span>
+                    <a href="https://github.com/vitevskii/rask2disk/releases/download/v1.0/rask2disk.exe" class="download-link" style="color: var(--accent); text-decoration: none; font-weight: 500; margin: 0 4px;">Windows (.exe)</a> • 
+                    <a href="https://github.com/vitevskii/rask2disk/releases/download/v1.0/rask2disk-windows-amd64.zip" class="download-link" style="color: var(--accent); text-decoration: none; font-weight: 500; margin: 0 4px;">Windows (.zip)</a> • 
+                    <a href="https://github.com/vitevskii/rask2disk/releases/download/v1.0/rask2disk-macos-universal.tar.gz" class="download-link" style="color: var(--accent); text-decoration: none; font-weight: 500; margin: 0 4px;">macOS</a> • 
+                    <a href="https://github.com/vitevskii/rask2disk/releases/download/v1.0/rask2disk-linux-amd64.tar.gz" class="download-link" style="color: var(--accent); text-decoration: none; font-weight: 500; margin: 0 4px;">Linux</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="container">
+        <h2 class="section-title">Simple workflows for local or cloud storage</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>💾 Download to your computer</h3>
+                <p>Scans any Rask folder via URL and organizes files into clean local folders.</p>
+                <div class="terminal">
+                    <span class="comment"># Pull folder to your local machine</span><br>
+                    <span class="cmd">$ rask2disk pull folder --url "https://app.rask.ai/..." --dest ./my-videos --all</span><br><br>
+                    Scanning workspace... Found 42 projects.<br>
+                    <span class="success">[1/42] Downloading: intro_es.mp4 -> Done</span><br>
+                    <span class="success">[2/42] Downloading: intro_es.srt -> Done</span><br>
+                    <span class="comment">[3/42] Skipping: scene2.mp4 -> Already exists</span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>☁️ Export straight to Google Drive</h3>
+                <p>Streams data directly to the cloud. Zero heavy local storage required.</p>
+                <div class="terminal">
+                    <span class="comment"># Link drive once, then push directly</span><br>
+                    <span class="cmd">$ rask2disk auth gdrive --client-id "..."</span><br>
+                    <span class="cmd">$ rask2disk push folder --url "https://app.rask.ai/..." --gdrive-folder "https://drive.google.com/..." --all</span><br><br>
+                    <span class="success">[1/42] Uploading to Google Drive -> Success</span><br>
+                    <span class="comment">Note: Local temporary cache cleared automatically.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="features">
+        <section class="container">
+            <div class="features-grid">
+                <div class="f-item">
+                    <h4>Low Disk Footprint</h4>
+                    <p>When pushing to Google Drive, files are uploaded piece by piece and deleted immediately after. Save 100GB+ even with low disk space.</p>
+                </div>
+                <div class="f-item">
+                    <h4>Smart Pause & Resume</h4>
+                    <p>Lost your Wi-Fi or closed your laptop? Rask2Disk tracks progress. Run the command again, and it continues right where you left off.</p>
+                </div>
+                <div class="f-item">
+                    <h4>Parallel Speed</h4>
+                    <p>Powered by a 6-worker Go engine. Downloads multiple assets simultaneously instead of making you wait for browser loads.</p>
+                </div>
+                <div class="f-item">
+                    <h4>Easy Link Support</h4>
+                    <p>No need to hunt for database UUIDs or API tokens. Copy the regular folder link straight from your browser bar and paste it.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="container commands-box">
+        <h2 class="section-title">Essential commands at a glance</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">Command</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>rask2disk auth login</code></td>
+                        <td>Log into your Rask.ai account securely. Token refreshes automatically.</td>
+                    </tr>
+                    <tr>
+                        <td><code>rask2disk auth gdrive</code></td>
+                        <td>Connect your Google Drive account (needed only for cloud push).</td>
+                    </tr>
+                    <tr>
+                        <td><code>rask2disk pull folder</code></td>
+                        <td>Download a whole Rask folder to your local machine.</td>
+                    </tr>
+                    <tr>
+                        <td><code>rask2disk push folder</code></td>
+                        <td>Send a whole Rask folder straight to Google Drive.</td>
+                    </tr>
+                    <tr>
+                        <td><code>rask2disk license activate &lt;key&gt;</code></td>
+                        <td>Activate your lifetime license key to remove the free limits.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p style="text-align: center; margin-top: 16px; color: var(--text-muted); font-size: 0.9rem;">
+            Supported formats: <code>translated-video</code>, <code>original</code>, <code>audio</code>, <code>voiceover</code>, <code>srt</code>, <code>vtt</code>, <code>subtitles-burn</code>.
+        </p>
+    </section>
+
+    <section class="container pricing" id="pricing">
+        <h2 class="section-title">Simple pricing, lifetime access</h2>
+        <div class="price-grid">
+            <div class="price-card">
+                <h4>Personal / Creator</h4>
+                <p class="desc">For individual creators and single users.</p>
+                <div class="amt">$9.99<span>/ lifetime</span></div>
+                <ul>
+                    <li>Lifetime license for 1 user</li>
+                    <li>Use on up to 3 personal computers</li>
+                    <li>Full access to local downloads</li>
+                    <li>Full access to Google Drive push</li>
+                </ul>
+                <a href="https://rask2disk.lemonsqueezy.com/checkout/buy/0b1b968c-e895-4d83-87d3-601f8fe2fab7" class="btn btn-secondary">Buy Creator License</a>
+            </div>
+            <div class="price-card popular">
+                <div class="badge">Popular</div>
+                <h4>Agency / Commercial</h4>
+                <p class="desc">For video production teams and localization studios.</p>
+                <div class="amt">$99.99<span>/ lifetime</span></div>
+                <ul>
+                    <li>Commercial license for teams</li>
+                    <li>Use on up to 10 active machines/servers</li>
+                    <li>High-volume parallel speed pipelines</li>
+                    <li>Priority technical customer support</li>
+                </ul>
+                <a href="https://rask2disk.lemonsqueezy.com/checkout/buy/3e517623-fd96-4fad-8a8a-87a0458570e2" class="btn btn-primary">Buy Agency License</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Completely free to try. Downloading up to 10 files per run requires no license or credit card.</p>
+            <p style="margin-top: 12px; font-size: 0.8rem; color: #adb5bd;">Not affiliated with Rask.ai. Built for automation efficiency.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
